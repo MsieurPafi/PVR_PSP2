@@ -502,8 +502,13 @@ IMG_INTERNAL IMG_BOOL  CreateTextureMemory(GLES2Context *gc, GLES2Texture *psTex
 		}
 	}
 
+	/*
+	 * PSP2: the kernel only has about 31 sync objects per process. Do not spend one per texture:
+	 * uploads are ordered against renders by the TQ/3D syncs of the transfer context, and
+	 * SetupFrameBufferColorAttachment falls back to the sync of the render surface.
+	 */
 	eError = GLES2ALLOCDEVICEMEM_HEAP(gc,
-		PVRSRV_MEM_READ | PVRSRV_MEM_WRITE | PVRSRV_MAP_GC_MMU,
+		PVRSRV_MEM_READ | PVRSRV_MEM_WRITE | PVRSRV_MEM_NO_SYNCOBJ | PVRSRV_MAP_GC_MMU,
 		ui32TexSize,
 		ui32TexAlign,
 		&psTex->psMemInfo);
@@ -511,7 +516,7 @@ IMG_INTERNAL IMG_BOOL  CreateTextureMemory(GLES2Context *gc, GLES2Texture *psTex
 	if (eError != PVRSRV_OK)
 	{
 		eError = GLES2ALLOCDEVICEMEM_HEAP(gc,
-			PVRSRV_MEM_READ | PVRSRV_MEM_WRITE,
+			PVRSRV_MEM_READ | PVRSRV_MEM_WRITE | PVRSRV_MEM_NO_SYNCOBJ,
 			ui32TexSize,
 			ui32TexAlign,
 			&psTex->psMemInfo);
@@ -525,7 +530,7 @@ IMG_INTERNAL IMG_BOOL  CreateTextureMemory(GLES2Context *gc, GLES2Texture *psTex
 		KRM_ReclaimUnneededResources(gc, &psTexMgr->sKRM);
 
 		eError = GLES2ALLOCDEVICEMEM_HEAP(gc,
-			PVRSRV_MEM_READ | PVRSRV_MEM_WRITE | PVRSRV_MAP_GC_MMU,
+			PVRSRV_MEM_READ | PVRSRV_MEM_WRITE | PVRSRV_MEM_NO_SYNCOBJ | PVRSRV_MAP_GC_MMU,
 			ui32TexSize,
 			ui32TexAlign,
 			&psTex->psMemInfo);
@@ -533,7 +538,7 @@ IMG_INTERNAL IMG_BOOL  CreateTextureMemory(GLES2Context *gc, GLES2Texture *psTex
 		if (eError != PVRSRV_OK)
 		{
 			eError = GLES2ALLOCDEVICEMEM_HEAP(gc,
-				PVRSRV_MEM_READ | PVRSRV_MEM_WRITE,
+				PVRSRV_MEM_READ | PVRSRV_MEM_WRITE | PVRSRV_MEM_NO_SYNCOBJ,
 				ui32TexSize,
 				ui32TexAlign,
 				&psTex->psMemInfo);

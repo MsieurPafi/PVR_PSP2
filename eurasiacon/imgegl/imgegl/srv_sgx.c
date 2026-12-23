@@ -649,7 +649,7 @@ IMG_INTERNAL IMG_BOOL KEGL_SGXCreateRenderSurface(SrvSysContext *psSysContext,
 
 	psBuffer = &psSurface->sPDSBuffer;
 
-	if(IMGEGLALLOCDEVICEMEM(&psSysContext->s3D, psSysContext->hPDSFragmentHeap, PVRSRV_MEM_READ,
+	if(IMGEGLALLOCDEVICEMEM(&psSysContext->s3D, psSysContext->hPDSFragmentHeap, PVRSRV_MEM_READ | PVRSRV_MEM_NO_SYNCOBJ,
 							ui32Size, ui32Align, &psMemInfo) != PVRSRV_OK)
 	{
 		goto fail_pds_buffer_alloc;
@@ -702,7 +702,7 @@ IMG_INTERNAL IMG_BOOL KEGL_SGXCreateRenderSurface(SrvSysContext *psSysContext,
 
 	psBuffer = &psSurface->sUSSEBuffer;
 
-	if(IMGEGLALLOCDEVICEMEM(&psSysContext->s3D, psSysContext->hUSEFragmentHeap, PVRSRV_MEM_READ,
+	if(IMGEGLALLOCDEVICEMEM(&psSysContext->s3D, psSysContext->hUSEFragmentHeap, PVRSRV_MEM_READ | PVRSRV_MEM_NO_SYNCOBJ,
 							ui32Size, ui32Align, &psMemInfo) != PVRSRV_OK)
 	{
 		goto fail_usse_buffer_alloc;

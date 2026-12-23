@@ -18,8 +18,11 @@ static IMG_INT32 _SWTextureUploadEntry(IMG_UINT32 arg)
 
 	sceKernelAtomicAddAndGet32(&psArg->gc->ui32AsyncTexOpNum, -1);
 
-	PVRSRVModifyCompleteSyncOps(psArg->gc->psSysContext->psConnection, psArg->hOpSyncObj);
-	PVRSRVDestroySyncInfoModObj(psArg->gc->psSysContext->psConnection, psArg->hOpSyncObj);
+	if (psArg->psSyncInfo)
+	{
+		PVRSRVModifyCompleteSyncOps(psArg->gc->psSysContext->psConnection, psArg->hOpSyncObj);
+		PVRSRVDestroySyncInfoModObj(psArg->gc->psSysContext->psConnection, psArg->hOpSyncObj);
+	}
 
 	GLES2Free(IMG_NULL, psArg);
 
@@ -75,21 +78,24 @@ IMG_INTERNAL IMG_VOID SWTextureUpload(
 		psArg->psSyncInfo = psTex->psMemInfo->psClientSyncInfo;
 	}
 
-	do
+	if (psArg->psSyncInfo)
 	{
-		eResult = SGX2DQueryBlitsComplete(gc->ps3DDevData, psArg->psSyncInfo, IMG_TRUE);
-	} while (eResult == PVRSRV_ERROR_TIMEOUT);
+		do
+		{
+			eResult = SGX2DQueryBlitsComplete(gc->ps3DDevData, psArg->psSyncInfo, IMG_TRUE);
+		} while (eResult == PVRSRV_ERROR_TIMEOUT);
 
-	PVRSRVCreateSyncInfoModObj(gc->psSysContext->psConnection, &psArg->hOpSyncObj);
+		PVRSRVCreateSyncInfoModObj(gc->psSysContext->psConnection, &psArg->hOpSyncObj);
 
-	PVRSRVModifyPendingSyncOps(
-		gc->psSysContext->psConnection,
-		psArg->hOpSyncObj,
-		&psArg->psSyncInfo,
-		1,
-		PVRSRV_MODIFYSYNCOPS_FLAGS_WO_INC,
-		IMG_NULL,
-		IMG_NULL);
+		PVRSRVModifyPendingSyncOps(
+			gc->psSysContext->psConnection,
+			psArg->hOpSyncObj,
+			&psArg->psSyncInfo,
+			1,
+			PVRSRV_MODIFYSYNCOPS_FLAGS_WO_INC,
+			IMG_NULL,
+			IMG_NULL);
+	}
 
 	sceKernelAtomicAddAndGet32(&gc->ui32AsyncTexOpNum, 1);
 
