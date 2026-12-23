@@ -752,7 +752,7 @@ GL_APICALL void GL_APIENTRY glBufferData(GLenum target, GLsizeiptr size, const v
 		{
 
 			eError = GLES2ALLOCDEVICEMEM_HEAP(gc,
-				PVRSRV_MEM_READ | PVRSRV_MAP_GC_MMU,		/* Read only (by device) */
+				PVRSRV_MEM_READ | PVRSRV_MEM_NO_SYNCOBJ | PVRSRV_MAP_GC_MMU,		/* Read only (by device) */
 				uAllocSize,
 				ui32AllocAlign,
 				&psBufObj->psMemInfo);
@@ -760,7 +760,7 @@ GL_APICALL void GL_APIENTRY glBufferData(GLenum target, GLsizeiptr size, const v
 			if (eError != PVRSRV_OK)
 			{
 				eError = GLES2ALLOCDEVICEMEM_HEAP(gc,
-					PVRSRV_MEM_READ,							/* Read only (by device) */
+					PVRSRV_MEM_READ | PVRSRV_MEM_NO_SYNCOBJ,	/* Read only (by device) */
 					uAllocSize,
 					ui32AllocAlign,
 					&psBufObj->psMemInfo);

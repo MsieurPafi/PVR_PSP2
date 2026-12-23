@@ -2642,6 +2642,11 @@ IMG_INTERNAL IMG_VOID ReadBackTextureData(GLES2Context *gc, GLES2Texture *psTex,
 		{
 		}
 	}
+	else
+	{
+		/* PSP2: textures have no sync object of their own, wait for all queued transfers */
+		SGXWaitTransfer(gc->ps3DDevData, gc->psSysContext->hTransferContext);
+	}
 
 	switch(psParams->aui32StateWord1[0] & ~EURASIA_PDS_DOUTT1_TEXTYPE_CLRMSK)
 	{
